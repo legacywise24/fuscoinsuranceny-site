@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Current Carrier Loss Run Request | Fusco Insurance</title>
+<meta name="description" content="Prepare a signed request for commercial insurance loss runs from your current carrier.">
+<link rel="canonical" href="https://fuscoinsuranceny.com/current-carrier-loss-runs.html">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#17243a;font:1rem/1.55 system-ui,sans-serif}header{background:#10233f;color:#fff;padding:2rem 1rem}header a{color:#ffdf92}main,.wrap{max-width:54rem;margin:auto}main{padding:1rem}h1,h2{line-height:1.2}h1{margin:.55rem 0}header p{margin-bottom:0}.panel{background:white;border:1px solid #d8dfe8;border-radius:.7rem;padding:clamp(1rem,4vw,2rem);margin-block:1rem}fieldset{min-width:0;border:0;padding:0;margin:0 0 1.2rem}legend{font-size:1.2rem;font-weight:750;margin-bottom:.5rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}label{display:block;font-weight:650}input,select,textarea{display:block;width:100%;padding:.55rem;border:1px solid #818c9b;border-radius:.35rem;color:inherit;background:white;font:inherit}input[type=checkbox]{display:inline;width:auto;margin-right:.4rem}.check{font-weight:500}.hint{font-size:.9rem;color:#475569;margin:.3rem 0 0}.actions{display:flex;gap:.85rem;flex-wrap:wrap;align-items:center}.btn{font:inherit;font-weight:700;color:#fff;background:#173862;border:0;border-radius:.4rem;padding:.65rem .9rem;cursor:pointer}.btn:hover{background:#0f2746}a{color:#154884}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a05800;outline-offset:3px}#letterText{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}.error{color:#962020;font-weight:700}.signature{margin-top:1rem}hr{border:0;border-top:1px solid #d8dfe8;margin:1.2rem 0}
+@media(max-width:36rem){.grid{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000;font:11pt/1.4 Georgia,serif}header,#formPanel,.screen{display:none!important}main{max-width:none;margin:0;padding:0}#result:not([hidden]){display:block;border:0;margin:0;padding:0}#result:not([hidden]) h2{font-size:15pt}#letterText,.signature{orphans:3;widows:3}.signature{break-inside:avoid}}
+</style></head>
+<body><header><div class="wrap"><a href="index.html">← Fusco Insurance</a><h1>Request loss runs from your current carrier</h1><p>Prepare a letter for the insurer that holds your commercial policy.</p></div></header>
+<main>
+<section id="formPanel" class="panel" aria-labelledby="formTitle">
+<h2 id="formTitle">Enter the details from your declarations page</h2>
+<p>Use the policy’s actual effective and expiration dates, not the calendar year. Submit one letter per carrier. Fields marked * are required.</p>
+<p class="hint">Your entries stay in this page until you print or save the letter. Nothing is sent automatically. Do not enter Social Security numbers or individual claim details.</p>
+<noscript><p>This letter builder needs JavaScript. For help call <a href="tel:+19292440744">(929) 244-0744</a>.</p></noscript>
+<form id="lossForm">
+<fieldset><legend>Insured and current policy</legend><div class="grid">
+<label>First named insured (exact legal name) *<input id="insured" maxlength="120" required></label>
+<label>Current insurance carrier *<input id="carrier" maxlength="110" required></label>
+<label>Policy number *<input id="policy" maxlength="65" required></label>
+<label>Policy type *<select id="line" required><option value="">Choose a policy type</option><option>General Liability</option><option>Businessowners Policy (BOP)</option><option>Commercial Package Policy</option><option>Commercial Property</option><option>Commercial Auto</option><option>Workers’ Compensation</option><option>Umbrella / Excess Liability</option><option>Professional Liability</option><option>Other commercial coverage</option></select></label>
+<label>Current term effective date *<input id="effective" type="date" required></label>
+<label>Current term expiration date *<input id="expires" type="date" required></label>
+</div></fieldset>
+<fieldset><legend>Loss history to request</legend>
+<label>Requested history <select id="range"><option value="inception">From first coverage with this carrier through today</option><option value="current">Current policy term only, through today</option><option value="custom">Specific dates</option></select></label>
+<div id="inceptionFields">
+<label>First effective date with this carrier (if known)<input id="inception" type="date"></label>
+<p class="hint">If you don’t know the date, the letter will ask for all available related terms with this carrier.</p>
+</div>
+<div id="customFields" class="grid" hidden style="display:none">
+<label>History start date *<input id="historyStart" type="date"></label>
+<label>History end date *<input id="historyEnd" type="date"></label>
+</div>
+<label>Prior policy numbers or term dates with this carrier (optional)<textarea id="prior" maxlength="350" rows="2"></textarea></label>
+</fieldset>
+<fieldset><legend>Who is signing?</legend><div class="grid">
+<label>Signer’s full name *<input id="signer" autocomplete="name" maxlength="100" required></label>
+<label>Title or relationship to insured *<input id="capacity" placeholder="e.g. Owner or authorized officer" maxlength="75" required></label>
+</div>
+<label class="check"><input type="checkbox" id="esign">Use my typed name above as my electronic signature. I am authorized to sign for the named insured and intend to sign this request and limited release.</label>
+<p class="hint">Leave this unchecked to sign by hand. If your carrier requires its own form or a handwritten signature, Fusco will let you know.</p>
+</fieldset>
+<p id="err" class="error" role="alert"></p><button class="btn" type="submit">Preview loss run letter</button>
+</form></section>
+<section id="result" class="panel" aria-labelledby="letterHeading" hidden>
+<h2 id="letterHeading" tabindex="-1">Loss Run Request and Limited Authorization</h2>
+<div id="letterText"></div><div id="signature" class="signature"></div>
+<div class="screen"><hr><p id="delivery"></p><p>Send the signed letter to Fusco Insurance at <a href="mailto:mfusco@fuscoinsuranceny.com?subject=Loss%20run%20request">mfusco@fuscoinsuranceny.com</a> or fax <strong>(929) 273-1833</strong>. We’ll review it and submit it to the carrier using its required channel. The email link opens your mail app; attach the saved PDF yourself.</p>
+<div class="actions"><button id="print" class="btn" type="button">Print / Save as PDF</button><a href="mailto:mfusco@fuscoinsuranceny.com?subject=Loss%20run%20request">Open email to Fusco</a></div></div>
+</section>
+<p class="screen"><a href="https://tally.so/r/PR6XLQ">Already a Fusco client? Use our existing loss run request.</a> · <a href="tel:+19292440744">Call (929) 244-0744</a></p>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const value=id=>get(id).value.trim();
+const dateText=d=>{const [year,month,day]=d.split('-');return month+'/'+day+'/'+year;};
+const todayLocal=()=>{const n=new Date();return [n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-');};
+const hidePreview=()=>{get('result').hidden=true;};
+function selectRange(){
+  const r=value('range');const custom=r==='custom';
+  get('inceptionFields').hidden=r!=='inception';
+  get('customFields').hidden=!custom;get('customFields').style.display=custom?'grid':'none';
+  get('historyStart').required=custom;get('historyEnd').required=custom;
+}
+get('range').addEventListener('change',selectRange);
+get('lossForm').addEventListener('input',()=>{hidePreview();get('err').textContent='';});
+get('lossForm').addEventListener('submit',event=>{
+  event.preventDefault();hidePreview();
+  const r=value('range'), effective=value('effective'), expires=value('expires'), inception=value('inception'), today=todayLocal();
+  const start=value('historyStart'), end=value('historyEnd');
+  const insured=value('insured'), carrier=value('carrier'), policy=value('policy'), line=value('line'), signer=value('signer'), capacity=value('capacity');
+  const fail=(message,field)=>{get('err').textContent=message;get(field).focus();};
+  for(const [id,label] of [['insured','insured name'],['carrier','carrier name'],['policy','policy number'],['signer','signer’s name'],['capacity','signer’s title or relationship']]){
+    if(!value(id))return fail('Enter the '+label+'.',id);
+  }
+  if(expires<=effective)return fail('The expiration date must be after the effective date.','expires');
+  if(effective>today)return fail('Use your current policy’s effective date, not a future renewal date.','effective');
+  if(r==='inception'&&inception&&inception>effective)return fail('First coverage with this carrier cannot be after the current term’s effective date.','inception');
+  if(r==='custom'&&start>end)return fail('The history end date cannot be before its start date.','historyEnd');
+  if(r==='custom'&&end>today)return fail('The history end date cannot be in the future.','historyEnd');
+  let history;
+  if(r==='inception')history=inception?'From '+dateText(inception)+' through '+dateText(today)+', including related renewal terms with this carrier.':'From the first date this carrier provided this coverage through '+dateText(today)+', including all available related renewal terms.';
+  if(r==='current')history='Current policy term only: '+dateText(effective)+' through '+dateText(expires<today?expires:today)+'.';
+  if(r==='custom')history=dateText(start)+' through '+dateText(end)+', limited to the listed coverage with this carrier.';
+  const prior=value('prior');
+  get('letterText').textContent=[
+    'Date: '+dateText(today),'To: '+carrier+' — Loss Runs / Policy Services',
+    'First named insured: '+insured,'Policy type: '+line,'Current policy number: '+policy,
+    'Current policy term: '+dateText(effective)+' to '+dateText(expires),
+    'Requested history: '+history,
+    ...(prior?['Prior policies or terms with this carrier: '+prior]:[]),
+    '',
+    'Please provide currently valued loss runs for the coverage and period identified above, including open and closed claims and reported occurrences. Please include dates, claim status, and paid amounts, and reserves or incurred amounts if available for release. If there were no reported losses, please provide a written no-loss confirmation for the relevant terms.',
+    '',
+    'I am the first named insured or an authorized signer for the first named insured. I authorize '+carrier+' to release this loss information to Fusco Insurance, Retirement & Wealth Planning Services, Inc., and authorize Fusco Insurance to request and follow up on these records for me. This authorization applies only to this request; it does not appoint or replace a broker of record, change coverage, or authorize policy changes.',
+    '',
+    'Please send the report to Fusco Insurance at mfusco@fuscoinsuranceny.com or fax (929) 273-1833. If secure delivery or a carrier-specific form is required, please contact Fusco Insurance at (929) 244-0744.'
+  ].join('\n');
+  const signed=get('esign').checked;
+  get('signature').textContent='';
+  const sig=document.createElement('div');sig.textContent=signed?'Electronic signature: '+signer+'  |  Signed: '+dateText(today):'Signature: _____________________________________   Date: ______________';
+  const who=document.createElement('div');who.textContent='Printed name / title: '+signer+' / '+capacity;
+  get('signature').append(sig,who);
+  get('delivery').textContent=signed?'Save the electronically signed letter as a PDF to email or fax.':'Print the letter and sign it by hand before emailing a scan or faxing it.';
+  get('result').hidden=false;get('letterHeading').focus();
+});
+get('print').addEventListener('click',()=>window.print());
+selectRange();
+</script></body></html>
