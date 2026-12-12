@@ -26,14 +26,10 @@
 <label>Current term expiration date *<input id="expires" type="date" required></label>
 </div></fieldset>
 <fieldset><legend>Loss history to request</legend>
-<label>Requested loss history <select id="range"><option value="inception">Inception to date</option><option value="current">Current policy term only, through today</option><option value="custom">Specific dates</option></select></label>
+<p><strong>Requested loss history:</strong> Inception to date</p>
 <div id="inceptionFields">
 <label>First effective date with this carrier (if known)<input id="inception" type="date"></label>
 <p class="hint">If you don’t know the date, the letter will ask for all available related terms with this carrier.</p>
-</div>
-<div id="customFields" class="grid" hidden style="display:none">
-<label>History start date *<input id="historyStart" type="date"></label>
-<label>History end date *<input id="historyEnd" type="date"></label>
 </div>
 <label>Prior policy numbers or term dates with this carrier (optional)<textarea id="prior" maxlength="350" rows="2"></textarea></label>
 </fieldset>
@@ -61,12 +57,6 @@ const value=id=>get(id).value.trim();
 const dateText=d=>{const [year,month,day]=d.split('-');return month+'/'+day+'/'+year;};
 const todayLocal=()=>{const n=new Date();return [n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-');};
 const hidePreview=()=>{get('result').hidden=true;};
-function selectRange(){
-  const r=value('range');const custom=r==='custom';
-  get('inceptionFields').hidden=r!=='inception';
-  get('customFields').hidden=!custom;get('customFields').style.display=custom?'grid':'none';
-  get('historyStart').required=custom;get('historyEnd').required=custom;
-}
 function selectCoverage(){
   const other=value('line')==='other';
   get('otherCoverageField').hidden=!other;
@@ -75,12 +65,10 @@ function selectCoverage(){
   get('otherCoverage').required=other;
 }
 get('line').addEventListener('change',selectCoverage);
-get('range').addEventListener('change',selectRange);
 get('lossForm').addEventListener('input',()=>{hidePreview();get('err').textContent='';});
 get('lossForm').addEventListener('submit',event=>{
   event.preventDefault();hidePreview();
-  const r=value('range'), effective=value('effective'), expires=value('expires'), inception=value('inception'), today=todayLocal();
-  const start=value('historyStart'), end=value('historyEnd');
+  const effective=value('effective'), expires=value('expires'), inception=value('inception'), today=todayLocal();
   const insured=value('insured'), carrier=value('carrier'), policy=value('policy'), line=value('line')==='other'?value('otherCoverage'):value('line'), signer=value('signer'), capacity=value('capacity');
   const fail=(message,field)=>{get('err').textContent=message;get(field).focus();};
   for(const [id,label] of [['insured','insured name'],['carrier','carrier name'],['policy','policy number'],['signer','signer’s name'],['capacity','signer’s title or relationship']]){
@@ -89,13 +77,8 @@ get('lossForm').addEventListener('submit',event=>{
   if(!line)return value('line')==='other'?fail('Enter the coverage type from your policy.','otherCoverage'):fail('Choose a policy type.','line');
   if(expires<=effective)return fail('The expiration date must be after the effective date.','expires');
   if(effective>today)return fail('Use your current policy’s effective date, not a future renewal date.','effective');
-  if(r==='inception'&&inception&&inception>effective)return fail('First coverage with this carrier cannot be after the current term’s effective date.','inception');
-  if(r==='custom'&&start>end)return fail('The history end date cannot be before its start date.','historyEnd');
-  if(r==='custom'&&end>today)return fail('The history end date cannot be in the future.','historyEnd');
-  let history;
-  if(r==='inception')history=inception?'Inception to date ('+dateText(inception)+' through '+dateText(today)+'), including related renewal terms with this carrier.':'Inception to date (from the first date this carrier provided coverage through '+dateText(today)+'), including all available related renewal terms.';
-  if(r==='current')history='Current policy term only: '+dateText(effective)+' through '+dateText(expires<today?expires:today)+'.';
-  if(r==='custom')history=dateText(start)+' through '+dateText(end)+', limited to the listed coverage with this carrier.';
+  if(inception&&inception>effective)return fail('First coverage with this carrier cannot be after the current term’s effective date.','inception');
+  const history=inception?'Inception to date ('+dateText(inception)+' through '+dateText(today)+'), including related renewal terms with this carrier.':'Inception to date (from the first date this carrier provided coverage through '+dateText(today)+'), including all available related renewal terms.';
   const prior=value('prior');
   get('letterText').textContent=[
     'Date: '+dateText(today),'To: '+carrier+' — Loss Runs / Policy Services',
@@ -119,6 +102,5 @@ get('lossForm').addEventListener('submit',event=>{
   get('result').hidden=false;get('letterHeading').focus();
 });
 get('print').addEventListener('click',()=>window.print());
-selectRange();
 selectCoverage();
 </script></body></html>
