@@ -26,7 +26,7 @@
 <label>Current term expiration date *<input id="expires" type="date" required></label>
 </div></fieldset>
 <fieldset><legend>Loss history to request</legend>
-<label>Requested history <select id="range"><option value="inception">From first coverage with this carrier through today</option><option value="current">Current policy term only, through today</option><option value="custom">Specific dates</option></select></label>
+<label>Requested loss history <select id="range"><option value="inception">Inception to date</option><option value="current">Current policy term only, through today</option><option value="custom">Specific dates</option></select></label>
 <div id="inceptionFields">
 <label>First effective date with this carrier (if known)<input id="inception" type="date"></label>
 <p class="hint">If you don’t know the date, the letter will ask for all available related terms with this carrier.</p>
@@ -93,7 +93,7 @@ get('lossForm').addEventListener('submit',event=>{
   if(r==='custom'&&start>end)return fail('The history end date cannot be before its start date.','historyEnd');
   if(r==='custom'&&end>today)return fail('The history end date cannot be in the future.','historyEnd');
   let history;
-  if(r==='inception')history=inception?'From '+dateText(inception)+' through '+dateText(today)+', including related renewal terms with this carrier.':'From the first date this carrier provided this coverage through '+dateText(today)+', including all available related renewal terms.';
+  if(r==='inception')history=inception?'Inception to date ('+dateText(inception)+' through '+dateText(today)+'), including related renewal terms with this carrier.':'Inception to date (from the first date this carrier provided coverage through '+dateText(today)+'), including all available related renewal terms.';
   if(r==='current')history='Current policy term only: '+dateText(effective)+' through '+dateText(expires<today?expires:today)+'.';
   if(r==='custom')history=dateText(start)+' through '+dateText(end)+', limited to the listed coverage with this carrier.';
   const prior=value('prior');
@@ -101,7 +101,7 @@ get('lossForm').addEventListener('submit',event=>{
     'Date: '+dateText(today),'To: '+carrier+' — Loss Runs / Policy Services',
     'First named insured: '+insured,'Policy type: '+line,'Current policy number: '+policy,
     'Current policy term: '+dateText(effective)+' to '+dateText(expires),
-    'Requested history: '+history,
+    'Requested loss history: '+history,
     ...(prior?['Prior policies or terms with this carrier: '+prior]:[]),
     '',
     'Please provide currently valued loss runs for the coverage and period identified above, including open and closed claims and reported occurrences. Please include dates, claim status, and paid amounts, and reserves or incurred amounts if available for release. If there were no reported losses, please provide a written no-loss confirmation for the relevant terms.',
