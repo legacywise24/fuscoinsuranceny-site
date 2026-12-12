@@ -20,7 +20,8 @@
 <label>First named insured (exact legal name) *<input id="insured" maxlength="120" required></label>
 <label>Current insurance carrier *<input id="carrier" maxlength="110" required></label>
 <label>Policy number *<input id="policy" maxlength="65" required></label>
-<label>Policy type *<select id="line" required><option value="">Choose a policy type</option><option>General Liability</option><option>Businessowners Policy (BOP)</option><option>Commercial Package Policy</option><option>Commercial Property</option><option>Commercial Auto</option><option>Workers’ Compensation</option><option>Umbrella / Excess Liability</option><option>Professional Liability</option><option>Other commercial coverage</option></select></label>
+<label>Policy type *<select id="line" required><option value="">Choose a policy type</option><option>General Liability</option><option>Businessowners Policy (BOP)</option><option>Commercial Package Policy</option><option>Commercial Property</option><option>Commercial Auto</option><option>Workers’ Compensation</option><option>Umbrella / Excess Liability</option><option>Professional Liability</option><option value="other">Other commercial coverage</option></select></label>
+<label id="otherCoverageField" hidden style="display:none">Specify coverage type *<input id="otherCoverage" maxlength="100" placeholder="e.g. Cyber Liability or Inland Marine" disabled></label>
 <label>Current term effective date *<input id="effective" type="date" required></label>
 <label>Current term expiration date *<input id="expires" type="date" required></label>
 </div></fieldset>
@@ -66,17 +67,26 @@ function selectRange(){
   get('customFields').hidden=!custom;get('customFields').style.display=custom?'grid':'none';
   get('historyStart').required=custom;get('historyEnd').required=custom;
 }
+function selectCoverage(){
+  const other=value('line')==='other';
+  get('otherCoverageField').hidden=!other;
+  get('otherCoverageField').style.display=other?'block':'none';
+  get('otherCoverage').disabled=!other;
+  get('otherCoverage').required=other;
+}
+get('line').addEventListener('change',selectCoverage);
 get('range').addEventListener('change',selectRange);
 get('lossForm').addEventListener('input',()=>{hidePreview();get('err').textContent='';});
 get('lossForm').addEventListener('submit',event=>{
   event.preventDefault();hidePreview();
   const r=value('range'), effective=value('effective'), expires=value('expires'), inception=value('inception'), today=todayLocal();
   const start=value('historyStart'), end=value('historyEnd');
-  const insured=value('insured'), carrier=value('carrier'), policy=value('policy'), line=value('line'), signer=value('signer'), capacity=value('capacity');
+  const insured=value('insured'), carrier=value('carrier'), policy=value('policy'), line=value('line')==='other'?value('otherCoverage'):value('line'), signer=value('signer'), capacity=value('capacity');
   const fail=(message,field)=>{get('err').textContent=message;get(field).focus();};
   for(const [id,label] of [['insured','insured name'],['carrier','carrier name'],['policy','policy number'],['signer','signer’s name'],['capacity','signer’s title or relationship']]){
     if(!value(id))return fail('Enter the '+label+'.',id);
   }
+  if(!line)return value('line')==='other'?fail('Enter the coverage type from your policy.','otherCoverage'):fail('Choose a policy type.','line');
   if(expires<=effective)return fail('The expiration date must be after the effective date.','expires');
   if(effective>today)return fail('Use your current policy’s effective date, not a future renewal date.','effective');
   if(r==='inception'&&inception&&inception>effective)return fail('First coverage with this carrier cannot be after the current term’s effective date.','inception');
@@ -110,4 +120,5 @@ get('lossForm').addEventListener('submit',event=>{
 });
 get('print').addEventListener('click',()=>window.print());
 selectRange();
+selectCoverage();
 </script></body></html>
