@@ -76,4 +76,6 @@
   <url>
     <loc>https://fuscoinsuranceny.com/valuables-classics.html</loc>
   </url>
+  <url><loc>https://fuscoinsuranceny.com/${p}</loc></url>
+  <url><loc>https://fuscoinsuranceny.com/${p}</loc></url>
 </urlset>
