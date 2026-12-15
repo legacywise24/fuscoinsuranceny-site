@@ -155,6 +155,9 @@ for p,s in pages.items():
  desc=descriptions.get(p)
  if not desc:desc=next((escape(v[0])+' review with independent broker Michael J. Fusco.' for k,v in topics.items() if v[2]==p),'Independent coverage review with Michael J. Fusco in Staten Island.')
  s=re.sub(r'<meta name="description"[^>]*>','',s,flags=re.I)
+ if not preview:
+  s=re.sub(r'<div class="banner"><strong>Private design preview</strong>[^<]*</div>','',s,count=1)
+  if p=='index.html':s=s.replace('<h3 id="existing-clients">','<span id="bor-signing-help"></span><h3 id="existing-clients">')
  if preview:
   ss={'current-carrier-loss-runs.html','report-a-claim.html','premium-audit.html','defensive-driving.html','dmv-services.html','class-schedule.html','newsroom.html'}
   for k in ss:s=s.replace(f'href="{k}"',f'href="{domain}/{k}"')

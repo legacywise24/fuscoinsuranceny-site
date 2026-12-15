@@ -4,7 +4,9 @@ from html.parser import HTMLParser
 from urllib.parse import quote,urlsplit
 import re
 root=Path('dist')
-s=Path('one-page-template.html').read_text()
+root.mkdir(exist_ok=True)
+(root/'fusco-logo.jpg').write_bytes(Path('../../assets/fusco-insurance-logo.jpg').read_bytes())
+s=Path('one-page.template').read_text()
 head=s[:s.index('<header>')]
 mast=s[s.index('<header>'):s.index('<main')]
 foot=s[s.index('<footer>'):s.index('<dialog')]
