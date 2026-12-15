@@ -13,7 +13,7 @@
 <main>
 <section id="formPanel" class="panel" aria-labelledby="formTitle">
 <h2 id="formTitle">Enter the details from your declarations page</h2>
-<p>Use the policy’s actual effective and expiration dates, not the calendar year. Submit one letter per carrier. Fields marked * are required.</p>
+<p>Submit one letter per carrier. Fields marked * are required.</p>
 <p class="hint">Your entries stay in this page until you print or save the letter. Nothing is sent automatically. Do not enter Social Security numbers or individual claim details.</p>
 <noscript><p>This letter builder needs JavaScript. For help call <a href="tel:+19292440744">(929) 244-0744</a>.</p></noscript>
 <form id="lossForm">
@@ -23,17 +23,10 @@
 <label>Policy number *<input id="policy" maxlength="65" required></label>
 <label>Policy type *<select id="line" required><option value="">Choose a policy type</option><option>General Liability</option><option>Businessowners Policy (BOP)</option><option>Commercial Package Policy</option><option>Commercial Property</option><option>Commercial Auto</option><option>Workers’ Compensation</option><option>Umbrella / Excess Liability</option><option>Professional Liability</option><option value="other">Other commercial coverage</option></select></label>
 <label id="otherCoverageField" hidden style="display:none">Specify coverage type *<input id="otherCoverage" maxlength="100" placeholder="e.g. Cyber Liability or Inland Marine" disabled></label>
-<label>Current term effective date *<input id="effective" type="date" required></label>
-<label>Current term expiration date *<input id="expires" type="date" required></label>
 </div></fieldset>
 <fieldset><legend>Loss history to request</legend>
 <p><strong>Requested loss history:</strong> Inception to date</p>
-<p class="hint">From the original policy effective date with this carrier through today, including renewals.</p>
-<div id="inceptionFields">
-<label>First effective date with this carrier (if known)<input id="inception" type="date"></label>
-<p class="hint">If you don’t know the date, the letter will ask for all available related terms with this carrier.</p>
-</div>
-<label>Prior policy numbers or term dates with this carrier (optional)<textarea id="prior" maxlength="350" rows="2"></textarea></label>
+<label>Prior policy numbers with this carrier (optional)<textarea id="prior" maxlength="350" rows="2"></textarea></label>
 </fieldset>
 <fieldset><legend>Who is signing?</legend><div class="grid">
 <label>Signer’s full name *<input id="signer" autocomplete="name" maxlength="100" required></label>
@@ -70,26 +63,21 @@ get('line').addEventListener('change',selectCoverage);
 get('lossForm').addEventListener('input',()=>{hidePreview();get('err').textContent='';});
 get('lossForm').addEventListener('submit',event=>{
   event.preventDefault();hidePreview();
-  const effective=value('effective'), expires=value('expires'), inception=value('inception'), today=todayLocal();
+  const today=todayLocal();
   const insured=value('insured'), carrier=value('carrier'), policy=value('policy'), line=value('line')==='other'?value('otherCoverage'):value('line'), signer=value('signer'), capacity=value('capacity');
   const fail=(message,field)=>{get('err').textContent=message;get(field).focus();};
   for(const [id,label] of [['insured','insured name'],['carrier','carrier name'],['policy','policy number'],['signer','signer’s name'],['capacity','signer’s title or relationship']]){
     if(!value(id))return fail('Enter the '+label+'.',id);
   }
   if(!line)return value('line')==='other'?fail('Enter the coverage type from your policy.','otherCoverage'):fail('Choose a policy type.','line');
-  if(expires<=effective)return fail('The expiration date must be after the effective date.','expires');
-  if(effective>today)return fail('Use your current policy’s effective date, not a future renewal date.','effective');
-  if(inception&&inception>effective)return fail('First coverage with this carrier cannot be after the current term’s effective date.','inception');
-  const history=inception?'Inception to date ('+dateText(inception)+' through '+dateText(today)+'), including related renewal terms with this carrier.':'Inception to date (from the first date this carrier provided coverage through '+dateText(today)+'), including all available related renewal terms.';
   const prior=value('prior');
   get('letterText').textContent=[
     'Date: '+dateText(today),'To: '+carrier+' — Loss Runs / Policy Services',
     'First named insured: '+insured,'Policy type: '+line,'Current policy number: '+policy,
-    'Current policy term: '+dateText(effective)+' to '+dateText(expires),
-    'Requested loss history: '+history,
-    ...(prior?['Prior policies or terms with this carrier: '+prior]:[]),
+    'Requested loss history: Inception to date',
+    ...(prior?['Prior policy numbers with this carrier: '+prior]:[]),
     '',
-    'Please provide currently valued loss runs for the coverage and period identified above, including open and closed claims and reported occurrences. Please include dates, claim status, and paid amounts, and reserves or incurred amounts if available for release. If there were no reported losses, please provide a written no-loss confirmation for the relevant terms.',
+    'Please provide currently valued loss runs from the start of coverage with this carrier through today, including renewals, open and closed claims and reported occurrences. Please include dates, claim status, and paid amounts, and reserves or incurred amounts if available for release. If there were no reported losses, please provide a written no-loss confirmation for the relevant terms.',
     '',
     'I am the first named insured or an authorized signer for the first named insured. I authorize '+carrier+' to release this loss information to Fusco Insurance, Retirement & Wealth Planning Services, Inc., and authorize Fusco Insurance to request and follow up on these records for me. This authorization applies only to this request; it does not appoint or replace a broker of record, change coverage, or authorize policy changes.',
     '',
