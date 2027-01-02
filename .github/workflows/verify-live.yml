@@ -1,0 +1,95 @@
+name: Verify live Fusco release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - '**.css'
+      - '**.js'
+      - 'assets/**'
+      - 'forms/**'
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'CNAME'
+      - '.github/workflows/verify-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fusco-live-release
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare deployed public files to this commit
+        env:
+          BEFORE: ${{ github.event.before }}
+          RELEASE: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import concurrent.futures, hashlib, os, pathlib, subprocess, time, urllib.parse, urllib.request
+          site = 'https://fuscoinsuranceny.com/'
+          alias = 'https://fuscoinsuranceagency.com/'
+          before = os.getenv('BEFORE', '')
+          release = os.environ['RELEASE']
+          required = {'index.html', 'benefits/index.html', 'benefits/quote.html',
+                      'payments.html', 'class-schedule.html', 'client-service.html',
+                      'sitemap.xml', 'robots.txt'}
+          if before and set(before) != {'0'}:
+              try:
+                  raw = subprocess.check_output(['git','diff','--name-only','--diff-filter=AM','-z',before,release])
+                  for path in raw.decode().split('\0'):
+                      if path and pathlib.Path(path).is_file() and (
+                          pathlib.Path(path).suffix.lower() in {'.html','.css','.js','.jpg','.jpeg','.png','.webp','.svg','.pdf'}
+                          or path in {'sitemap.xml','robots.txt'}):
+                          required.add(path)
+              except subprocess.CalledProcessError:
+                  print('Prior commit not available; checking core customer pages.')
+          expected = {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+                      for p in sorted(required) if pathlib.Path(p).is_file()}
+          missing = required - expected.keys()
+          if missing:
+              raise SystemExit('Required site files missing from commit: ' + ', '.join(sorted(missing)))
+          def request(url):
+              req = urllib.request.Request(url, headers={'User-Agent':'Fusco-Pages-release-check','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req, timeout=15) as response:
+                  return response.geturl(), response.read()
+          def check(item):
+              path, digest = item
+              route = path[:-len('index.html')] if path.endswith('index.html') else path
+              url = site + urllib.parse.quote(route, safe='/') + '?release=' + release
+              try:
+                  final, data = request(url)
+                  if urllib.parse.urlsplit(final).netloc != 'fuscoinsuranceny.com':
+                      return path + ': wrong destination'
+                  if hashlib.sha256(data).hexdigest() != digest:
+                      return path + ': stale or different content'
+              except Exception as exc:
+                  return path + ': ' + str(exc)
+          deadline=time.monotonic()+480
+          while True:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  errors = [x for x in pool.map(check, expected.items()) if x]
+              try:
+                  final, data = request(alias + '?release=' + release)
+                  if urllib.parse.urlsplit(final).netloc != 'fuscoinsuranceny.com' or hashlib.sha256(data).hexdigest() != expected['index.html']:
+                      errors.append('Agency domain does not reach current homepage')
+              except Exception as exc:
+                  errors.append('Agency domain: ' + str(exc))
+              if not errors:
+                  print(f'PASS: {len(expected)} public files and the agency redirect match {release}.')
+                  break
+              if time.monotonic() >= deadline:
+                  raise SystemExit('LIVE RELEASE NOT VERIFIED:\n' + '\n'.join(errors))
+              print(f'Waiting for GitHub Pages: {len(errors)} checks still pending.')
+              time.sleep(25)
+          PY
