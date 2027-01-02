@@ -90,4 +90,14 @@
 <url><loc>https://fuscoinsuranceny.com/benefits/limited-medical.html</loc></url>
 <url><loc>https://fuscoinsuranceny.com/benefits/benefit-bundles.html</loc></url>
 <url><loc>https://fuscoinsuranceny.com/benefits/memberships-and-pet-savings.html</loc></url>
+  <url>
+    <loc>https://fuscoinsuranceny.com/campaign-boat-insurance.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fuscoinsuranceny.com/campaign-commercial-marine.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
